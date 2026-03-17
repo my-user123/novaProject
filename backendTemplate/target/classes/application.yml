@@ -1,0 +1,167 @@
+server:
+  # 服务监听端口
+  port: 8080
+
+# ==================== Spring 基础配置 ====================
+spring:
+  jackson:
+    # 全局设置：JSON 序列化时不包含值为 null 的字段  为null的字段 根本不传给前端
+    default-property-inclusion: non_null
+  # -------------------- 数据源配置（MySQL） --------------------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库地址（修改为你的数据库名称）
+    url: jdbc:mysql://localhost:3306/blog_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    # Hikari 连接池参数（Spring Boot 默认连接池）
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+
+
+  # ==================== 消息队列配置 ====================
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: root
+    password: 123456
+    virtual-host: /
+    # 开启confirm（生产者→Exchange）
+    publisher-confirm-type: correlated
+    # 开启return（Exchange→Queue）
+    publisher-returns: true
+    listener:
+      simple:
+        # 手动ACK
+        acknowledge-mode: manual
+        # 消费者处理消息异常 或者明确拒绝后，是否重新入队(默认是true)
+        default-requeue-rejected: false
+        # 消费者数量
+        concurrency: 1
+        max-concurrency: 10
+        # 每次取几条消息
+        prefetch: 1
+        # 重试配置
+        retry:
+          enabled: true
+          max-attempts: 3           # 最多重试3次
+          initial-interval: 2000ms  # 第一次重试等2秒
+          multiplier: 2             # 每次重试间隔翻倍
+          max-interval: 10000ms     # 最长等10秒
+
+
+
+  # -------------------- 文件上传限制 --------------------
+  servlet:
+    multipart:
+      max-file-size: 20MB          # 单个文件最大大小
+      max-request-size: 50MB       # 单次请求最大总大小
+
+  # -------------------- 邮件配置（QQ邮箱示例） --------------------
+  mail:
+    host: smtp.qq.com
+    port: 465                      # 465 使用 SSL
+    username: 2394358697@qq.com
+    password: hotuxctwoiqddjaf
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          ssl:
+            enable: true           # 启用 SSL
+          auth: true               # 开启身份认证
+          connectiontimeout: 5000  # 连接超时
+          timeout: 5000            # 读取超时
+          writetimeout: 5000       # 写入超时
+
+  # 关闭 Spring Boot 启动 Banner
+  main:
+    banner-mode: off
+  data:
+    redis:
+      host: localhost
+      password: 123456
+      port: 6380
+      database: 0                    # 使用的数据库编号
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+          max-wait: 5000ms
+
+# ==================== MyBatis-Plus 配置 ====================
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*Mapper.xml
+  type-aliases-package: com.yang.code.domain.entity
+  global-config:
+    db-config:
+      # 逻辑删除字段名（数据库字段）
+      logic-delete-field: deleted
+      # 1：被逻辑删除
+      logic-delete-value: 1
+      # 0：没有被逻辑删除
+      logic-not-delete-value: 0
+      # 主键策略：AUTO（数据库自增）或 ASSIGN_ID（雪花算法）
+      id-type: AUTO
+    banner: false                  # 关闭 MyBatis-Plus Banner
+  configuration:
+    # 开启驼峰映射（user_name -> userName）
+    map-underscore-to-camel-case: true
+    # 开发环境打印 SQL，生产环境改为 NoLoggingImpl
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ==================== JWT 配置 ====================
+jwt:
+  # ⚠ 必须使用 256 位以上 Base64 随机字符串（建议环境变量）
+  secret: your-super-secret-key-must-be-at-least-256-bits
+  expiration: 172800000              # Token 有效期（毫秒）2天
+  header: Authorization             # 请求头名称
+  prefix: "Bearer "                 # Token 前缀
+
+# ==================== 日志配置 ====================
+logging:
+  level:
+    com.yang.code.mapper: debug     # Mapper 层日志（生产改为 warn）
+    root: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{50} - %msg%n"
+
+# ==================== 自定义邮件配置 ====================
+email:
+  from-name: "BlogSystem"           # 发件人显示名称
+
+# ==================== 分享链接配置 ====================
+app:
+  share:
+    # 前端站点基地址：开发环境可用 localhost；上线后改成云服务器IP或正式域名
+    # 示例1: http://123.123.123.123:3000
+    # 示例2: https://www.your-domain.com
+    base-url: http://localhost:3000
+    # 文章详情页路径模板（%d 会替换成文章ID）
+    article-path-template: /post/%d
+
+# ==================== 腾讯云 COS 配置 ====================
+tencent:
+  cos:
+    enabled: true
+    # 开发阶段可直接明文配置；生产环境建议切回环境变量
+    secret-id: AKIDa1LSN4XmodEfyCD1RkuqY6Wt44qQq6A3
+    secret-key: nPp24we9SbZKr5B6rSr2yhNtIVWP7dx3
+    region: ap-nanjing
+    bucket-name: naiyifirstbucket-1376287204
+    domain: https://naiyifirstbucket-1376287204.cos.ap-nanjing.myqcloud.com
+    # 按业务分目录，便于后续做权限与生命周期管理
+    avatar-dir: user-avatar
+    article-cover-dir: article-cover
+    workspace-cover-dir: workspace-cover
+
+
+
+
+

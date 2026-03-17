@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.yang.code.mapper.ArticleMapper">
+    <!-- 双游标无限滚动查询：article + article_stat 联查 -->
+    <select id="searchWithCursor" resultType="com.yang.code.domain.vo.ArticleFeedVO">
+        SELECT
+        a.id, a.author_id, a.category_id, a.title, a.summary,
+        a.cover_url, a.read_time, a.create_time,
+        s.view_count, s.like_count, s.favorite_count, s.comment_count, s.hot_score
+        FROM article a
+        LEFT JOIN article_stat s ON a.id = s.article_id
+        <where>
+            <!-- 被逻辑删除的文章肯定不能展示 -->
+            a.deleted = 0
+            <!-- 仅展示公开文章 -->
+            AND a.is_public = 1
+            AND a.status = 1
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <!-- 关键词搜索：标题或摘要模糊匹配（OR 必须用括号包住，否则优先级错误） -->
+            <if test="searchText != null and searchText != ''">
+                AND (
+                a.title LIKE CONCAT('%', #{searchText}, '%')
+                OR a.summary LIKE CONCAT('%', #{searchText}, '%')
+                )
+            </if>
+            <!-- 双游标条件：(热度 < 上次热度) 或 (热度相同 且 id 更小) -->
+            <!-- XML 里 < 必须写成 &lt; -->
+            <if test="cursorScore != null and cursorId != null">
+                AND (
+                s.hot_score &lt; #{cursorScore}
+                OR ( s.hot_score = #{cursorScore} AND a.id &lt; #{cursorId} )
+                )
+            </if>
+        </where>
+        ORDER BY s.hot_score DESC, a.id DESC
+        LIMIT #{size}
+    </select>
+</mapper>
+

@@ -1,0 +1,70 @@
+{
+  "groups": [
+    {
+      "name": "tencent.cos",
+      "type": "com.yang.code.config.properties.TencentCosProperties",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "tencent.cos.article-cover-dir",
+      "type": "java.lang.String",
+      "description": "文章封面目录。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties",
+      "defaultValue": "article-cover"
+    },
+    {
+      "name": "tencent.cos.avatar-dir",
+      "type": "java.lang.String",
+      "description": "用户头像目录。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties",
+      "defaultValue": "user-avatar"
+    },
+    {
+      "name": "tencent.cos.bucket-name",
+      "type": "java.lang.String",
+      "description": "存储桶名称。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties"
+    },
+    {
+      "name": "tencent.cos.domain",
+      "type": "java.lang.String",
+      "description": "对外访问域名（例如 https:\/\/xxx.cos.ap-nanjing.myqcloud.com）。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties"
+    },
+    {
+      "name": "tencent.cos.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 COS 存储。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties",
+      "defaultValue": true
+    },
+    {
+      "name": "tencent.cos.region",
+      "type": "java.lang.String",
+      "description": "存储桶地域（例如 ap-nanjing）。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties"
+    },
+    {
+      "name": "tencent.cos.secret-id",
+      "type": "java.lang.String",
+      "description": "密钥 ID。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties"
+    },
+    {
+      "name": "tencent.cos.secret-key",
+      "type": "java.lang.String",
+      "description": "密钥 Key。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties"
+    },
+    {
+      "name": "tencent.cos.workspace-cover-dir",
+      "type": "java.lang.String",
+      "description": "专栏封面目录。",
+      "sourceType": "com.yang.code.config.properties.TencentCosProperties",
+      "defaultValue": "workspace-cover"
+    }
+  ],
+  "hints": []
+}

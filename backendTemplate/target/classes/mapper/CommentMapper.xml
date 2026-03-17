@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.yang.code.mapper.CommentMapper">
+    <select id="searchComment" resultType="com.yang.code.domain.vo.CommentFeedVO">
+        select
+        c.id,
+        c.article_id,
+        c.content,
+        c.create_time,
+        c.user_id,
+        c.root_id,
+        c.parent_id,
+        c.reply_to_user_id,
+        cs.response_count,
+        cs.like_count,
+        cs.hot_score,
+        u.username AS authorName,
+        u.avatar AS authorAvatar
+        from comment c
+        left join comment_stat cs on c.id = cs.comment_id
+        left join user u on c.user_id = u.id
+        <where>
+            c.deleted = 0
+            AND
+            c.article_id = #{articleId}
+            AND
+            <!--   只返回一级评论      -->
+            c.root_id = 0
+            <if test="cursorScore != null and cursorCreateTime != null">
+                AND (
+                cs.hot_score &lt; #{cursorScore} OR (cs.hot_score = #{cursorScore} AND c.create_time &lt;
+                #{cursorCreateTime})
+                )
+            </if>
+        </where>
+        ORDER BY cs.hot_score DESC, c.create_time DESC
+        limit #{size}
+    </select>
+
+    <select id="searchLatest" resultType="com.yang.code.domain.vo.CommentFeedVO">
+        select
+        c.id,
+        c.article_id,
+        c.content,
+        c.user_id,
+        c.root_id,
+        c.parent_id,
+        c.reply_to_user_id,
+        cs.response_count,
+        cs.like_count,
+        cs.hot_score,
+        c.create_time,
+        u.username AS authorName,
+        u.avatar AS authorAvatar
+        from comment c
+        left join comment_stat cs on c.id = cs.comment_id
+        left join user u on c.user_id = u.id
+        <where>
+            c.deleted = 0
+            AND
+            c.article_id = #{articleId}
+            AND
+            c.root_id = 0
+            <if test="cursorCreateTime != null">
+                AND c.create_time &lt; #{cursorCreateTime}
+            </if>
+        </where>
+        ORDER BY c.create_time DESC
+        limit #{size}
+    </select>
+
+    <select id="searchSubComments" resultType="com.yang.code.domain.vo.SubCommentVO">
+        select
+        c.id,
+        c.content,
+        c.create_time,
+        c.user_id,
+        u.username as user_name,
+        u.avatar,
+        c.reply_to_user_id,
+        ru.username as reply_to_user_name,
+        cs.like_count
+        from comment c
+        left join comment_stat cs on c.id = cs.comment_id
+        left join user u on c.user_id = u.id
+        left join user ru on c.reply_to_user_id = ru.id
+        <where>
+            c.deleted = 0
+            and c.root_id = #{rootId}
+        </where>
+        order by c.create_time asc
+    </select>
+</mapper>
